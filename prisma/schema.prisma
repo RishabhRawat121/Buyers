@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  name          String
+  email         String   @unique
+  password      String?
+  emailVerified Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt // ✅ added default
+  buyers        Buyer[]  @relation("UserBuyers")
+}
+
+model Buyer {
+  id           String   @id @default(uuid())
+  fullName     String
+  email        String?
+  phone        String
+  city         String
+  propertyType String
+  bhk          String?
+  purpose      String
+  budgetMin    Int?
+  budgetMax    Int?
+  timeline     String
+  source       String
+  status       String   @default("New")
+  notes        String?
+  tags         String[]
+  ownerId      String
+
+  // ✅ relation fixed
+  owner User @relation("UserBuyers", fields: [ownerId], references: [id])
+
+  updatedAt DateTime       @default(now()) @updatedAt // ✅ added default
+  history   BuyerHistory[]
+}
+
+model BuyerHistory {
+  id        String   @id @default(uuid())
+  buyerId   String
+  buyer     Buyer    @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  changedBy String
+  changedAt DateTime @default(now())
+  diff      Json
+}
+
